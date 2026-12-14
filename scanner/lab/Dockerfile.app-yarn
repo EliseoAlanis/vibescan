@@ -1,0 +1,23 @@
+# Variante de lab/Dockerfile.app para repos que traen yarn.lock (yarn 1) y no package-lock.json.
+# Instala respetando el lockfile y sin scripts, y construye y sirve igual que la imagen genérica.
+# Se usa ESTE Dockerfile, nunca el del repo.
+#
+#   docker build -f lab/Dockerfile.app-yarn -t lab-<app> $env:USERPROFILE/vibescan-lab/apps/<dueño>__<repo>
+#   docker run --rm -p 127.0.0.1:4175:4173 --cap-drop ALL --security-opt no-new-privileges `
+#     --memory 1g --pids-limit 256 lab-<app>
+#
+# Ojo: `npm run build` ejecuta código del repo (vite.config, plugins) DENTRO del contenedor,
+# con red durante el build. Por eso solo se construye lo que pasó el guard.
+FROM node:22-slim
+
+WORKDIR /app
+RUN chown node:node /app
+COPY --chown=node:node . .
+USER node
+
+# yarn 1 viene en la imagen de node. --frozen-lockfile: falla si yarn.lock no cubre package.json.
+RUN yarn install --frozen-lockfile --ignore-scripts --non-interactive \
+ && npm run build
+
+EXPOSE 4173
+CMD ["npx", "--no-install", "vite", "preview", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]

@@ -1,0 +1,44 @@
+# Plantilla propia de vibescan (no es de nuclei-templates). Solo GET a un puñado de carpetas comunes del
+# mismo host. Valida el contenido (el título que ponen serve-index, Apache, nginx y http.server de Python)
+# y no solo el 200: el fallback de una SPA devuelve index.html para cualquier ruta y no tiene que disparar.
+id: vibescan-listado-directorio
+
+info:
+  name: Listado de directorio público
+  author: vibescan
+  severity: medium
+  description: >-
+    El servidor muestra el listado de archivos de una carpeta (serve-index de Express, autoindex de
+    Apache o nginx). Cualquiera puede ver y bajar lo que haya ahí, incluidos respaldos, logs o
+    documentos que no estaban pensados para ser públicos.
+  remediation: >-
+    Desactivá el listado de directorios (serve-index en Express, Options -Indexes en Apache,
+    autoindex off en nginx) y sacá de la carpeta pública lo que no tenga que estar ahí.
+  metadata:
+    max-request: 6
+  tags: exposure,listing,vibescan
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/{{dir}}/"
+
+    payloads:
+      dir:
+        - ftp
+        - uploads
+        - files
+        - backup
+        - public
+        - logs
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: regex
+        part: body
+        regex:
+          - '(?i)<title>\s*(index of /|listing directory /|directory listing for /)'

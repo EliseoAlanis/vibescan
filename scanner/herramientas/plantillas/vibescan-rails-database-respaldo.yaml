@@ -1,0 +1,62 @@
+# Plantilla propia de vibescan (no es de nuclei-templates). Solo GET, sin extractores: el hallazgo
+# dice dónde está el archivo, nunca qué contraseña trae.
+id: vibescan-rails-database-respaldo
+
+info:
+  name: Respaldo de database.yml servido como texto
+  author: vibescan
+  severity: high
+  description: >-
+    Una copia de respaldo de database.yml (.bak, .old, .save, .orig, .backup, .txt o ~) se descarga
+    como texto. Suele ser la config real, con el usuario y la contraseña de la base de datos.
+  remediation: >-
+    Borrá la copia del servidor y no sirvas el directorio del proyecto como archivos estáticos. Las
+    contraseñas que tenía hay que darlas por filtradas: rotalas.
+  metadata:
+    max-request: 14
+  tags: exposure,config,backup,rails,vibescan
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}{{dir}}/{{file}}{{ext}}"
+
+    attack: clusterbomb
+    payloads:
+      dir:
+        - ""
+        - "/config"
+      file:
+        - database.yml
+      ext:
+        - ".bak"
+        - ".old"
+        - ".save"
+        - ".orig"
+        - ".backup"
+        - ".txt"
+        - "~"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: regex
+        part: body
+        regex:
+          - '(?m)^\s+adapter:\s*\S+'
+
+      - type: regex
+        part: body
+        regex:
+          - '(?m)^\s+(password|username|database):'
+
+      - type: word
+        part: body
+        words:
+          - "<html"
+          - "<!doctype"
+        case-insensitive: true
+        negative: true

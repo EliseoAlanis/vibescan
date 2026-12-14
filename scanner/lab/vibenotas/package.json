@@ -1,0 +1,22 @@
+{
+  "name": "vibenotas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "App propia con fallas plantadas para medir la Fase 3 de vibescan (solo lab, 127.0.0.1).",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4180 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4180 --strictPort",
+    "usuarios": "node scripts/crear-usuarios.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.1"
+  }
+}

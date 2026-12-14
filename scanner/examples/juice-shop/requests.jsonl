@@ -1,0 +1,9 @@
+{"ts": "2026-12-07T20:02:31.828+00:00", "method": "GET", "url": "http://localhost:3000/", "status": 200, "bytes": 9984, "ms": 2068, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:31.847+00:00", "method": "GET", "url": "http://localhost:3000/styles.css", "status": 200, "bytes": 157565, "ms": 17, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:32.836+00:00", "method": "GET", "url": "http://localhost:3000/rolldown-runtime-BoHGiXSq.js", "status": 200, "bytes": 250, "ms": 5, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:33.857+00:00", "method": "GET", "url": "http://localhost:3000/chunk-DBPdFzgj.js", "status": 200, "bytes": 2458, "ms": 26, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:34.856+00:00", "method": "GET", "url": "http://localhost:3000/chunk-ChpS9ZCw.js", "status": 200, "bytes": 367617, "ms": 24, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:35.846+00:00", "method": "GET", "url": "http://localhost:3000/chunk-DUxhVIAN.js", "status": 200, "bytes": 148947, "ms": 15, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:36.841+00:00", "method": "GET", "url": "http://localhost:3000/polyfills.js", "status": 200, "bytes": 34585, "ms": 10, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:37.844+00:00", "method": "GET", "url": "http://localhost:3000/scripts.js", "status": 200, "bytes": 20700, "ms": 13, "truncated": null, "error": null}
+{"ts": "2026-12-07T20:02:38.881+00:00", "method": "GET", "url": "http://localhost:3000/main.js", "status": 200, "bytes": 1274343, "ms": 50, "truncated": null, "error": null}

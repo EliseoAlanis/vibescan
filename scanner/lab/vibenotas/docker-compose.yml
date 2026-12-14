@@ -1,0 +1,12 @@
+# Frontend de vibenotas, publicado solo en 127.0.0.1:4180. Supabase corre aparte (ver README).
+name: vibenotas
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vibenotas-frontend
+    ports:
+      - "127.0.0.1:4180:80"
+    security_opt:
+      - no-new-privileges:true

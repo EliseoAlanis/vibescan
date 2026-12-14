@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture vulnerable (solo pruebas)</title>
+  <!-- Query string con un token: no debe aparecer completo en log ni reporte. -->
+  <link rel="stylesheet" href="/assets/styles.css?v=3&token=FAKEqueryTOKENnotREAL0001">
+  <link rel="modulepreload" href="/assets/vendor.min.js">
+  <!-- Scripts de otro host: el escáner NO debe descargarlos (fuera de alcance). -->
+  <script src="https://cdn.example.test/lib.js" integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC" crossorigin="anonymous"></script>
+  <script src="https://maps.example.test/maps/api/js?key=AIzaSyFAKEmapsKEYtestONLY0000000000000x&libraries=places"></script>
+  <!-- CDN con versión fija y sin integrity: el chequeo de SRI debe marcarlo. -->
+  <script src="https://cdn.example.test/npm/chartlib@3.1.0/dist/chartlib.min.js"></script>
+  <!-- CSS de otro host sin integrity: no admite SRI (Google Fonts), no debe marcarse. -->
+  <link rel="stylesheet" href="https://fonts.example.test/css2?family=Inter">
+  <script type="module" src="/assets/app.js"></script>
+  <!-- Fragmento tipo Google Tag Manager: agrega el script mientras corre (no es un <script src>). -->
+  <script>
+    (function (d, id) { var s = d.createElement("script"); s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=" + id; d.head.appendChild(s); })(document, "GTM-FAKE00");
+  </script>
+  <script>
+    // FIXTURE: configuración "pública". Todas las claves son FALSAS.
+    window.__CONFIG__ = {
+      supabaseUrl: "https://fakeprojectref000.supabase.co",
+      supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZha2Vwcm9qZWN0cmVmMDAwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MjAwMDAwMDAwMH0.FAKEsignatureNOTvalid0000FAKEsignatureNOTvalid00",
+      // Negativos: no deben reportarse.
+      apiKey: "your-api-key-here-please",
+      password: "aaaaaaaaaaaaaaaaaaaaaaaa"
+    };
+  </script>
+</head>
+<body>
+  <h1>Fixture de pruebas de vibescan</h1>
+  <p>Este sitio tiene fallas plantadas a propósito. Todas las claves son falsas y no sirven para nada.</p>
+</body>
+</html>

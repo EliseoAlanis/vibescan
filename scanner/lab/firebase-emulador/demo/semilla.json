@@ -1,0 +1,16 @@
+{
+  "proyecto": "demo-vibescan",
+  "documentos": {
+    "abierta/a1": {"userId": "{uid_a}", "texto": "abierta-a"},
+    "abierta/b1": {"userId": "{uid_b}", "texto": "abierta-b"},
+    "logueados/a1": {"userId": "{uid_a}", "texto": "logueados-a"},
+    "logueados/b1": {"userId": "{uid_b}", "texto": "logueados-b"},
+    "por_dueno/a1": {"userId": "{uid_a}", "texto": "por-dueno-a"},
+    "por_dueno/b1": {"userId": "{uid_b}", "texto": "por-dueno-b"},
+    "usuarios/{uid_a}/notas/n1": {"texto": "nota-a"},
+    "usuarios/{uid_b}/notas/n1": {"texto": "nota-b"},
+    "usuarios_mal/{uid_a}/notas/n1": {"texto": "nota-a"},
+    "usuarios_mal/{uid_b}/notas/n1": {"texto": "nota-b"},
+    "planes/gratis": {"nombre": "Gratis", "precio": 0}
+  }
+}

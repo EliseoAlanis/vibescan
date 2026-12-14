@@ -1,0 +1,151 @@
+{
+  "target": {
+    "host": "localhost",
+    "scheme": "http",
+    "port": 3000,
+    "base_url": "http://localhost:3000"
+  },
+  "started_at": "2026-12-07T20:02:29+00:00",
+  "finished_at": "2026-12-07T20:02:39+00:00",
+  "request_count": 9,
+  "resources": [
+    {
+      "url": "http://localhost:3000/",
+      "kind": "html",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/styles.css",
+      "kind": "css",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/rolldown-runtime-BoHGiXSq.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/chunk-DBPdFzgj.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/chunk-ChpS9ZCw.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/chunk-DUxhVIAN.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/polyfills.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/scripts.js",
+      "kind": "js",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3000/main.js",
+      "kind": "js",
+      "status": 200
+    }
+  ],
+  "skipped": [],
+  "notes": [],
+  "errors": [],
+  "passed": [
+    "TLS: no aplica (objetivo local servido por HTTP, sin HTTPS).",
+    "Protección contra clickjacking (X-Frame-Options o frame-ancestors).",
+    "HSTS: no aplica (objetivo local servido por HTTP).",
+    "X-Content-Type-Options: nosniff.",
+    "Permissions-Policy presente.",
+    "No se recibieron cookies en las respuestas analizadas."
+  ],
+  "skipped_checks": [],
+  "authorization": {
+    "host": "localhost",
+    "category": "lab",
+    "modes": [
+      "activo",
+      "pasivo"
+    ],
+    "source": "Regla del código: los hosts locales siempre son lab",
+    "expires": null,
+    "token_verified_via": null
+  },
+  "entorno": {
+    "objetivo_local": true,
+    "aviso_headers": "El objetivo es local: los headers de seguridad y el CORS son los que manda el servidor que corre en esta máquina. Si en producción la app es un sitio estático servido por un hosting (Vercel, Netlify, etc.) y en local la sirve un servidor de desarrollo (por ejemplo vite preview), esos hallazgos hablan del servidor local y no del sitio publicado: confirmalos en el sitio real o en la config de deploy (vercel.json, netlify.toml, _headers). Si la app tiene su propio servidor (Express, etc.), sí son los de la app."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "check_id": "headers",
+      "rule_id": "csp-missing",
+      "title": "Falta la política de seguridad de contenido (CSP)",
+      "severity": "MEDIA",
+      "explanation": "La CSP le dice al navegador de dónde puede cargar scripts. Sin ella, si alguien logra inyectar código en tu página (XSS), el navegador lo ejecuta sin restricciones.",
+      "fix": "Agregá el header Content-Security-Policy. Empezá con algo como \"default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\" y sumá los dominios que tu app realmente usa (Supabase, Stripe, analytics). Probalo primero con Content-Security-Policy-Report-Only.",
+      "prompt": "Agregá un header Content-Security-Policy a mi app. Revisá el código para listar todos los dominios externos que usa (APIs, Supabase, fuentes, analytics, pagos) y armá una política estricta: default-src 'self', script-src sin 'unsafe-inline' ni 'unsafe-eval', object-src 'none', base-uri 'self', frame-ancestors 'none'. Mi app está desplegada en http://localhost:3000. Si el hosting es Vercel, usá vercel.json (clave \"headers\"); si es Netlify, netlify.toml o public/_headers; si es otro, decime exactamente dónde se configura. Aplicalo a todas las rutas y no rompas nada de lo que ya funciona.",
+      "locations": [
+        "http://localhost:3000/"
+      ],
+      "evidence": "",
+      "severity_label": "Media",
+      "depende_del_hosting": true
+    },
+    {
+      "id": "F2",
+      "check_id": "secrets",
+      "rule_id": "generic-high-entropy",
+      "title": "Posible secreto en el código (valor aleatorio con nombre de clave)",
+      "severity": "MEDIA",
+      "explanation": "Encontramos un valor que parece aleatorio asignado a una variable con nombre de secreto (token, password, api key...). Puede ser una clave real que cualquiera ve en el código de tu sitio.",
+      "fix": "Confirmá qué es. Si es un secreto, rotalo y movelo al servidor; si es un valor público, podés ignorar este hallazgo.",
+      "prompt": "En el código del frontend de mi app hay un valor que parece un secreto (aparece en: http://localhost:3000/main.js). No lo copies. Decime qué es y, si es una credencial, movela a una función de servidor que la lea de una variable de entorno secreta, y asegurate de que no quede en el build.",
+      "locations": [
+        "http://localhost:3000/main.js (línea 6482, columna 4845)"
+      ],
+      "evidence": "testingPassword = IamU...ng (17 caracteres)",
+      "severity_label": "Media",
+      "depende_del_hosting": false
+    },
+    {
+      "id": "F3",
+      "check_id": "cors",
+      "rule_id": "cors-wildcard",
+      "title": "La página principal permite CORS desde cualquier sitio",
+      "severity": "BAJA",
+      "explanation": "Cualquier sitio web puede leer el contenido de tu página principal. Si es contenido público no pasa nada, pero conviene que no sea la configuración por defecto de todo el sitio.",
+      "fix": "Limitá Access-Control-Allow-Origin a los orígenes que lo necesiten (o quitalo de las páginas HTML).",
+      "prompt": "Mi página principal responde con Access-Control-Allow-Origin: *. Buscá en el backend, Edge Functions, middleware o configuración del hosting dónde se setean los headers CORS. Reemplazá el comodín por una lista explícita de los orígenes de mi frontend, y usá Access-Control-Allow-Credentials: true solo si realmente hace falta mandar cookies entre dominios.",
+      "locations": [
+        "http://localhost:3000/"
+      ],
+      "evidence": "Access-Control-Allow-Origin: *",
+      "severity_label": "Baja",
+      "depende_del_hosting": true
+    },
+    {
+      "id": "F4",
+      "check_id": "headers",
+      "rule_id": "referrer-missing",
+      "title": "Falta Referrer-Policy",
+      "severity": "BAJA",
+      "explanation": "Cuando un usuario sale de tu sitio, el navegador puede contarle al otro sitio la URL completa desde la que venía (que a veces incluye IDs o tokens).",
+      "fix": "Agregá Referrer-Policy: strict-origin-when-cross-origin (o no-referrer).",
+      "prompt": "Agregá el header Referrer-Policy: strict-origin-when-cross-origin a todas las respuestas de mi app. Mi app está desplegada en http://localhost:3000. Si el hosting es Vercel, usá vercel.json (clave \"headers\"); si es Netlify, netlify.toml o public/_headers; si es otro, decime exactamente dónde se configura. Aplicalo a todas las rutas y no rompas nada de lo que ya funciona.",
+      "locations": [
+        "http://localhost:3000/"
+      ],
+      "evidence": "",
+      "severity_label": "Baja",
+      "depende_del_hosting": true
+    }
+  ]
+}

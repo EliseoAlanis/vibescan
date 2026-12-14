@@ -1,0 +1,4 @@
+{"ts": "2026-12-14T12:33:53.110+00:00", "method": "GET", "url": "http://127.0.0.1:8765/", "status": 200, "bytes": 2206, "ms": 174, "truncated": null, "error": null}
+{"ts": "2026-12-14T12:33:53.160+00:00", "method": "GET", "url": "http://127.0.0.1:8765/assets/styles.css?[query oculta]", "status": 200, "bytes": 117, "ms": 23, "truncated": null, "error": null}
+{"ts": "2026-12-14T12:33:53.372+00:00", "method": "GET", "url": "http://127.0.0.1:8765/assets/vendor.min.js", "status": 200, "bytes": 374, "ms": 36, "truncated": null, "error": null}
+{"ts": "2026-12-14T12:33:53.577+00:00", "method": "GET", "url": "http://127.0.0.1:8765/assets/app.js", "status": 200, "bytes": 1714, "ms": 41, "truncated": null, "error": null}

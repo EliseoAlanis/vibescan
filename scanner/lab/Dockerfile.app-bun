@@ -1,0 +1,27 @@
+# Variante de lab/Dockerfile.app para repos que traen bun.lockb y no package-lock.json (típico de
+# Lovable). Instala con bun respetando el lockfile y sin scripts, y construye y sirve con node, igual
+# que la imagen genérica. Se usa ESTE Dockerfile, nunca el del repo.
+#
+#   docker build -f lab/Dockerfile.app-bun -t lab-<app> $env:USERPROFILE/vibescan-lab/apps/<dueño>__<repo>
+#   docker run --rm -p 127.0.0.1:4175:4173 --cap-drop ALL --security-opt no-new-privileges `
+#     --memory 1g --pids-limit 256 lab-<app>
+#
+# Ojo: `npm run build` ejecuta código del repo (vite.config, plugins) DENTRO del contenedor,
+# con red durante el build. Por eso solo se construye lo que pasó el guard.
+ARG BUN_VERSION=1.2.23
+FROM oven/bun:${BUN_VERSION}-slim AS bun
+
+FROM node:22-slim
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
+WORKDIR /app
+RUN chown node:node /app
+COPY --chown=node:node . .
+USER node
+
+# --frozen-lockfile: falla si package.json y bun.lockb no coinciden, en vez de resolver de nuevo.
+RUN bun install --frozen-lockfile --ignore-scripts \
+ && npm run build
+
+EXPOSE 4173
+CMD ["npx", "--no-install", "vite", "preview", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]

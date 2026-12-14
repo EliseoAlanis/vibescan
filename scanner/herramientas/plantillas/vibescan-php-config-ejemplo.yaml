@@ -1,0 +1,66 @@
+# Plantilla propia de vibescan (no es de nuclei-templates). Solo GET, sin extractores: el hallazgo
+# dice dónde está el archivo, nunca qué contraseña trae.
+id: vibescan-php-config-ejemplo
+
+info:
+  name: Config de ejemplo de PHP servida como texto
+  author: vibescan
+  severity: medium
+  description: >-
+    Un archivo de configuración de ejemplo de PHP (.dist, .sample, .example o .default) se descarga
+    como texto en vez de ejecutarse. Muestra la estructura de la config y suele traer usuarios y
+    contraseñas por defecto que muchas instalaciones nunca cambian.
+  remediation: >-
+    Borrá el archivo de ejemplo del servidor o bloqueá esas extensiones en la config del servidor web.
+    Si la config real usa los valores del ejemplo, cambialos.
+  metadata:
+    max-request: 64
+  tags: exposure,config,php,vibescan
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}{{dir}}/{{file}}{{ext}}"
+
+    attack: clusterbomb
+    payloads:
+      dir:
+        - ""
+        - "/config"
+      file:
+        - config.inc.php
+        - config.php
+        - wp-config.php
+        - configuration.php
+        - settings.php
+        - database.php
+        - db.php
+        - local.php
+      ext:
+        - ".dist"
+        - ".sample"
+        - ".example"
+        - ".default"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      # <?php al principio del cuerpo (después de un BOM o un salto de línea, como mucho): así no
+      # disparan una página HTML, un JSON o un XML que lo citen.
+      - type: regex
+        part: body
+        regex:
+          - '^[^<]{0,3}<\?(?i:php)'
+
+      - type: regex
+        part: body
+        regex:
+          - '(?i)\$_DVWA\s*\['
+          - '(?i)db_?pass(word)?'
+          - '(?i)define\s*\(\s*[''"]DB_(PASSWORD|USER|NAME|HOST)'
+          - '(?i)[''"](password|passwd|dbpass)[''"]\s*(=>|\]\s*=)'
+          - '(?i)\$(password|passwd|dbpass)\s*='
+        condition: or

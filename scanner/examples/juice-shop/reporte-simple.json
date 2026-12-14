@@ -1,0 +1,60 @@
+{
+  "modelo": "claude-opus-5-5",
+  "generado": "2026-12-06T00:30:45+00:00",
+  "servidor_propio": true,
+  "uso": {
+    "input_tokens": 3383,
+    "output_tokens": 2128
+  },
+  "costo_estimado_usd": 0.056092,
+  "respuesta": {
+    "resumen": "Tu app no muestra problemas graves en este escaneo. Lo más importante es revisar una posible contraseña que quedó escrita en el código que se descarga en el navegador, donde cualquiera puede verla. Además falta una protección del navegador contra código inyectado (CSP) y hay dos ajustes menores de configuración. Varias cosas ya están bien, como la protección contra clickjacking y otros headers básicos.",
+    "puntos": [
+      {
+        "ids": [
+          "F2"
+        ],
+        "prioridad": "importante",
+        "titulo": "Posible contraseña visible en el código de tu sitio",
+        "que_pasa": "En el archivo JavaScript principal que se descarga en el navegador encontramos un valor que parece aleatorio, guardado en una variable con nombre de contraseña. Por el nombre podría ser una contraseña de pruebas, así que puede no ser grave. No la probamos.",
+        "por_que_importa": "Todo lo que está en ese archivo lo puede leer cualquier visitante. Si es una contraseña real (de un usuario, un panel o un servicio), alguien podría usarla para entrar donde no debe. Si es así, tratalo como urgente.",
+        "que_hacer": "1) Buscá esa variable en tu código y averiguá qué es. 2) Si es una contraseña real, cambiala ya en el servicio donde se usa. 3) Sacala del código del navegador: los secretos tienen que vivir en el servidor, en variables de entorno. 4) Si era solo un dato de prueba sin uso real, borralo igual del código que se publica, o ignorá este hallazgo."
+      },
+      {
+        "ids": [
+          "F1"
+        ],
+        "prioridad": "importante",
+        "titulo": "Falta la protección contra código inyectado (CSP)",
+        "que_pasa": "Tu página no envía la CSP (Content-Security-Policy). Es una instrucción que le dice al navegador de qué sitios puede cargar scripts.",
+        "por_que_importa": "Si alguien logra meter código malicioso en tu página (un ataque llamado XSS), el navegador lo ejecuta sin frenos. Ese código podría robar sesiones o datos de tus usuarios. La CSP no evita el error de origen, pero limita mucho el daño.",
+        "que_hacer": "Agregá el header Content-Security-Policy. Un buen punto de partida es: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'. Después sumá los dominios que tu app usa de verdad (por ejemplo Supabase, Stripe o analytics). Probalo primero en modo Content-Security-Policy-Report-Only, que solo avisa sin bloquear, para no romper nada."
+      },
+      {
+        "ids": [
+          "F3"
+        ],
+        "prioridad": "mejora",
+        "titulo": "Cualquier sitio puede leer tu página principal (CORS abierto)",
+        "que_pasa": "Tu página principal le dice al navegador que cualquier otro sitio web puede leer su contenido. Esto se llama CORS (las reglas que deciden qué sitios pueden pedir datos al tuyo).",
+        "por_que_importa": "Si la página es pública, no pasa nada grave. El riesgo es que esta configuración abierta se aplique a todo el sitio y termine incluyendo partes con datos privados.",
+        "que_hacer": "Limitá el header Access-Control-Allow-Origin solo a los sitios que lo necesiten, o quitalo de las páginas HTML. Si tu herramienta lo puso por defecto en todo el sitio, revisá esa configuración."
+      },
+      {
+        "ids": [
+          "F4"
+        ],
+        "prioridad": "mejora",
+        "titulo": "Falta la política de referencia (Referrer-Policy)",
+        "que_pasa": "Tu página no le indica al navegador cuánta información compartir cuando un usuario hace clic hacia otro sitio.",
+        "por_que_importa": "Sin esta regla, el otro sitio puede ver la dirección completa desde la que venía el usuario. A veces esas direcciones incluyen IDs o códigos que no deberían salir de tu app.",
+        "que_hacer": "Agregá el header Referrer-Policy: strict-origin-when-cross-origin (o no-referrer si querés no compartir nada)."
+      }
+    ],
+    "advertencias_sobre_los_datos": [
+      "El escaneo se hizo sobre una versión local (localhost) de la app. Los datos indican que los headers son de la app, pero conviene confirmar que el sitio publicado se comporta igual.",
+      "El escaneo fue limitado: solo revisó la página principal y sus archivos JS/CSS, sin iniciar sesión, sin probar formularios ni rutas ocultas, y sin descargar los JS que se cargan de forma dinámica. Que no aparezcan más problemas no significa que no existan.",
+      "La posible contraseña (F2) no se probó contra ningún servicio, así que no sabemos si es real."
+    ]
+  }
+}

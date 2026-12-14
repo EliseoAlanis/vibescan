@@ -1,0 +1,4 @@
+# Al contexto de build solo entran el build y la config de nginx (nunca .env.local ni node_modules).
+*
+!dist/
+!nginx.conf

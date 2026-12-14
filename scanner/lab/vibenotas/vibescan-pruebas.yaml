@@ -1,0 +1,34 @@
+# Config de pruebas de vibescan (Fase 3) para vibenotas. Sin secretos: los valores salen de
+# .env.local, que escribe scripts/crear-usuarios.mjs y está fuera de git.
+#
+# Desde scanner/:
+#   py -m vibescan scan 127.0.0.1:4180 --pruebas lab/vibenotas/vibescan-pruebas.yaml
+#
+# Solo lectura: GET a la API (PostgREST corre cada GET en una transacción READ ONLY) más un
+# login por usuario. vibescan rechaza la service_role y las claves sb_secret_.
+
+backend: supabase
+api: http://127.0.0.1:54321
+env_file: .env.local
+clave_publica: env:VITE_SUPABASE_ANON_KEY
+
+usuarios:
+  a: {email: env:PRUEBA_A_EMAIL, password: env:PRUEBA_A_PASSWORD}
+  b: {email: env:PRUEBA_B_EMAIL, password: env:PRUEBA_B_PASSWORD}
+
+# Se suman las que aparecen en el código del frontend (supabase.from("x").select(...)) y en el
+# listado OpenAPI de la API, si lo sirve a la clave pública.
+tablas: [notas, diario, facturas, tareas, planes]
+
+# Solo se prueban las rutas declaradas acá. Los ids salen de filas propias del usuario A.
+idor:
+  - nombre: Detalle de factura
+    ruta: /rest/v1/rpc/ver_factura?factura_id={id}
+    ids_de: facturas.id
+  - nombre: Buscar factura
+    ruta: /rest/v1/rpc/buscar_factura?factura_id={id}
+    ids_de: facturas.id
+  # Control negativo: la misma factura leída de la tabla, que tiene RLS bien hecha.
+  - nombre: Factura por id
+    ruta: /rest/v1/facturas?select=*&id=eq.{id}
+    ids_de: facturas.id

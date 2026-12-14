@@ -1,0 +1,24 @@
+# Config de pruebas de vibescan (Fase 3) contra las reglas de demostración del emulador
+# (lab/firebase-emulador/reglas-demo.rules). Sin secretos: los valores salen de .env.local, que escribe
+# sembrar.py y está fuera de git. Desde scanner/:
+#
+#   docker compose -f lab/firebase-emulador/docker-compose.yml up -d --build
+#   py lab/firebase-emulador/sembrar.py lab/firebase-emulador/demo
+#   py -m vibescan scan 127.0.0.1:<sitio> --pruebas lab/firebase-emulador/demo/vibescan-pruebas.yaml
+#
+# Lo plantado: abierta (if true), logueados (request.auth != null), por_dueno (bien, por campo),
+# usuarios/{uid}/notas (bien, por ruta), usuarios_mal/{uid}/notas (cualquier logueado), planes (pública).
+
+backend: firebase
+env_file: .env.local
+proyecto: env:VITE_FIREBASE_PROJECT_ID
+clave_publica: env:VITE_FIREBASE_API_KEY
+auth: http://127.0.0.1:9099
+api: http://127.0.0.1:8085
+
+usuarios:
+  a: {email: env:PRUEBA_A_EMAIL, password: env:PRUEBA_A_PASSWORD}
+  b: {email: env:PRUEBA_B_EMAIL, password: env:PRUEBA_B_PASSWORD}
+
+colecciones: [abierta, logueados, por_dueno, "usuarios/{uid}/notas", "usuarios_mal/{uid}/notas", planes]
+documentos: [por_dueno/a1]

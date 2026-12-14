@@ -1,0 +1,24 @@
+rules_version = '2';
+// Reglas de demostración del lab: una colección por caso que prueba vibescan.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /abierta/{id} {
+      allow read: if true;
+    }
+    match /logueados/{id} {
+      allow read: if request.auth != null;
+    }
+    match /por_dueno/{id} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+    match /usuarios/{uid}/notas/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    match /usuarios_mal/{uid}/notas/{id} {
+      allow read: if request.auth != null;
+    }
+    match /planes/{id} {
+      allow read: if true;
+    }
+  }
+}

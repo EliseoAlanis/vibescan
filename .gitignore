@@ -1,0 +1,38 @@
+# Resultados de escaneos (pueden tener datos de terceros)
+scan-output/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Secretos locales
+.env
+
+# Evidencia de autorizaciones: tiene datos personales. Solo se versiona el README.
+scanner/autorizaciones/*
+!scanner/autorizaciones/README.md
+
+# Repos de terceros clonados para el lab (vibescan guard)
+scanner/lab/apps/
+# Detalle del corpus: nombra repos de terceros con fallas concretas
+scanner/lab/corpus-privado.md
+
+# Supabase local del lab: claves generadas (JWT secret, anon, service_role, contraseña de la base)
+scanner/lab/supabase-local/.env
+
+# vibenotas (app propia del lab): contraseñas de prueba, dependencias y build
+scanner/lab/vibenotas/.env.local
+scanner/lab/vibenotas/node_modules/
+scanner/lab/vibenotas/dist/
+
+# Emulador de Firebase del lab: usuarios de prueba que escribe sembrar.py
+scanner/lab/firebase-emulador/**/.env.local
+
+# Planificación personal e investigación del negocio: quedan en el disco, no en el repo público
+PLAN.md
+post-linkedin.md
+prompts_agentes.md
+reports/
+research_notes/

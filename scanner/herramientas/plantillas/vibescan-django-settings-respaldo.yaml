@@ -1,0 +1,68 @@
+# Plantilla propia de vibescan (no es de nuclei-templates). Solo GET, sin extractores: el hallazgo
+# dice dónde está el archivo, nunca qué clave trae.
+id: vibescan-django-settings-respaldo
+
+info:
+  name: Respaldo de settings de Python (Django) servido como texto
+  author: vibescan
+  severity: high
+  description: >-
+    Una copia de respaldo de la configuración de Django o de otra app en Python (settings.py,
+    local_settings.py o settings_local.py con .bak, .old, .save, .orig, .backup, .txt o ~) se
+    descarga como texto. Suele traer la SECRET_KEY, con la que se pueden firmar sesiones, y la
+    contraseña de la base de datos.
+  remediation: >-
+    Borrá la copia del servidor y no sirvas el directorio del proyecto como archivos estáticos. La
+    SECRET_KEY y las contraseñas que tenía hay que darlas por filtradas: rotalas.
+  metadata:
+    max-request: 42
+  tags: exposure,config,backup,django,python,vibescan
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}{{dir}}/{{file}}{{ext}}"
+
+    attack: clusterbomb
+    payloads:
+      dir:
+        - ""
+        - "/config"
+      file:
+        - settings.py
+        - local_settings.py
+        - settings_local.py
+      ext:
+        - ".bak"
+        - ".old"
+        - ".save"
+        - ".orig"
+        - ".backup"
+        - ".txt"
+        - "~"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: regex
+        part: body
+        regex:
+          - '(?m)^\s*(DATABASES|INSTALLED_APPS|ALLOWED_HOSTS|DEBUG)\s*='
+
+      - type: regex
+        part: body
+        regex:
+          - '(?m)^\s*SECRET_KEY\s*='
+          - '[''"]PASSWORD[''"]\s*:'
+        condition: or
+
+      - type: word
+        part: body
+        words:
+          - "<html"
+          - "<!doctype"
+        case-insensitive: true
+        negative: true

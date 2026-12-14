@@ -1,0 +1,28 @@
+# Sesión de ZAP para DVWA (lab, http://127.0.0.1:4280), con --ataque --herramientas-sesion.
+# Usuario de prueba: las credenciales por defecto documentadas de DVWA, solo contra el lab.
+# La contraseña no se escribe acá (convención de la Fase 3): sale de la variable
+#   $env:VIBESCAN_DVWA_PASSWORD = "password"
+# vibescan inicia sesión por su propio proxy; a ZAP le llega solo la cookie de sesión.
+login: /login.php
+formulario:
+  usuario: username
+  password: password
+  token: user_token        # token anti-CSRF oculto del formulario
+  extra:
+    Login: Login
+usuario: admin
+password: env:VIBESCAN_DVWA_PASSWORD
+cookie_sesion: PHPSESSID
+# DVWA toma el nivel de la cookie "security" (por defecto, impossible). Se fija en low en todos los
+# pedidos de ZAP para que las fallas se vean: decisión de la medición (lab/medicion-fase2.md).
+cookies:
+  security: low
+verificar: /index.php
+texto_logueado: Logout
+# Ni ZAP ni el proxy piden estas rutas:
+excluir:
+  - /logout.php                 # cierra la sesión
+  - /setup.php                  # tiene el botón que resetea la base
+  - /security.php               # cambia el nivel de seguridad
+  - /vulnerabilities/csrf/      # cambia la contraseña con un GET
+  - /vulnerabilities/captcha/   # también cambia la contraseña

@@ -1,0 +1,53 @@
+# Allowlist de vibescan. `scan` se niega a correr contra cualquier host que no esté acá.
+# La aplica el código (vibescan/allowlist.py), no es solo documentación.
+#
+# Campos de cada objetivo:
+#   host:        host exacto, sin esquema ni puerto (www.x.com y x.com son hosts distintos). La entrada cubre
+#                cualquier puerto y esquema de ese host. Fuera de lab no se aceptan IP que no sean públicas
+#                (loopback, red privada, link-local, metadata de la nube). Un nombre no se resuelve: que
+#                apunte a una IP interna queda sin cubrir hasta la primera entrada no-lab.
+#   categoria:   lab | sitio-de-prueba | autorizado
+#                  lab             -> solo localhost / 127.0.0.1 / ::1
+#                  sitio-de-prueba -> sitio público cuyo dueño permite escanearlo; solo pasivo,
+#                                     salvo que autorizacion.permiso_activo documente lo contrario
+#                                     (aun así: topes de sitio-de-prueba, sin --ataque ni Fase 3)
+#                  autorizado      -> autorización escrita del dueño (evidencia en autorizaciones/)
+#   chequeos:    pasivo | activo   (qué modos de chequeo puede correr el engine)
+#   autorizacion:
+#     fuente:             de dónde sale el permiso (URL de las condiciones, mail, contrato...)
+#     autorizado_por:     quién autorizó (dueño del sitio)
+#     fecha:              desde cuándo rige (AAAA-MM-DD)
+#     alcance:            qué se puede hacer, en palabras
+#     vencimiento:        hasta cuándo rige; obligatorio salvo en lab. Vencida => se rechaza.
+#     evidencia:          ruta (relativa a este archivo) a la evidencia. En 'autorizado' tiene que
+#                         ser un archivo dentro de autorizaciones/ (excluida de git: datos personales).
+#     permiso_activo:     (opcional, solo sitio-de-prueba) URL https de la política publicada por el dueño
+#                         que permite pruebas activas. No texto libre.
+#     permiso_activo_revisado: (obligatorio con permiso_activo) fecha AAAA-MM-DD en que se leyó esa política;
+#                         qué dice y quién la revisó va en lab/README.md.
+#     token_verificacion: (solo autorizado + activo) generalo con `py -m vibescan init <dominio>`;
+#                         el dueño lo publica en DNS TXT _scanner-verify.<dominio> o en
+#                         https://<dominio>/.well-known/scanner-verify.txt
+#   limites:     (opcional) max_rps y max_pedidos. Los sitios de prueba usan 1 rps y 30 pedidos
+#                si no declaran otros.
+#
+# localhost, 127.0.0.1 y ::1 están permitidos por código como lab (pasivo y activo), aunque se
+# borre esta entrada; queda acá como documentación.
+#
+# Sitios públicos de prueba: revisados el 2026-12-05 (vulnweb.com, demo.testfire.net,
+# zero.webappsecurity.com, Google Gruyere) y ninguno se cargó, porque no tienen un permiso
+# explícito y verificable para herramientas de terceros. Detalle en lab/README.md.
+
+version: 1
+
+objetivos:
+  - host: localhost
+    categoria: lab
+    chequeos: activo
+    autorizacion:
+      fuente: "Máquina propia: apps de lab en Docker publicadas solo en 127.0.0.1 (lab/docker-compose.yml)"
+      autorizado_por: "dueño de esta máquina"
+      fecha: 2026-12-05
+      alcance: "Apps de lab locales, apps vibecodeadas propias con fallas plantadas y el fixture de tests"
+      vencimiento: null
+      evidencia: null

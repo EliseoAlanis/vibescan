@@ -1,0 +1,9 @@
+# Contexto de build para lab/Dockerfile.app y sus variantes (BuildKit lee <Dockerfile>.dockerignore).
+# Nada del historial de git, configs neutralizadas por el guard ni builds/instalaciones previas.
+.git
+**/node_modules
+dist
+*.untrusted
+.env
+.env.*
+!.env.example

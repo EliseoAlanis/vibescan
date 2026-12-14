@@ -1,0 +1,38 @@
+# Config de gitleaks para vibescan. Usa todas las reglas por defecto y solo exceptúa las claves
+# FALSAS que los tests plantan a propósito (con formato real, para probar que vibescan las detecta).
+# Ninguna regla está desactivada: cada excepción va atada a una ruta y, salvo el fixture, a un
+# valor marcado como falso. Si gitleaks marca algo fuera de esto, es un hallazgo real.
+#
+# Correr con `gitleaks git` (como el workflow secrets.yml). En 8.30.1, `gitleaks dir` saltea los
+# archivos cuya ruta coincide con una allowlist sin mirar `condition = "AND"`, así que en ese modo
+# la excepción 2 tapa el archivo entero y no solo las claves FAKE.
+#
+# Los valores con forma de token de test_units.py que prueban la regla de entropía no llevan FAKE
+# (cambiaría lo que prueban): llevan `# gitleaks:allow` en su línea.
+minVersion = "v8.30.1"
+title = "vibescan"
+
+[extend]
+useDefault = true
+
+# 1. El sitio fixture de los tests: lo sirve un servidor local en 127.0.0.1 y todas sus claves son
+#    falsas (lo dice la cabecera de cada archivo).
+[[allowlists]]
+description = "Sitio fixture de los tests: todas sus claves son falsas a propósito"
+paths = ['''^scanner/tests/fixture_site/''']
+
+# 2. Los tests en Python (los .py sueltos de scanner/tests/): solo valores que son las claves falsas
+#    del fixture. El regex se aplica al secreto que encontró gitleaks, no a la línea.
+#    - Las que llevan FAKE en el propio valor (Stripe, AWS, OpenAI, Anthropic; los JWT lo llevan en
+#      la firma).
+#    - El ADMIN_TOKEN genérico del fixture, que a propósito no dice FAKE porque prueba la regla de
+#      entropía. Está en FAKE_SECRETS de conftest.py. Se fija por prefijo y largo exacto para no
+#      repetir el valor entero acá.
+[[allowlists]]
+description = "Claves falsas de los tests: con FAKE en el valor, o el ADMIN_TOKEN del fixture"
+condition = "AND"
+paths = ['''^scanner/tests/[^/]+\.py$''']
+regexes = [
+  '''FAKE''',
+  '''^q8Zr4Lw2[A-Za-z0-9]{23}$''',
+]

@@ -1,0 +1,95 @@
+# Supabase local mínimo para el lab de vibescan: base, auth (GoTrue), API REST (PostgREST) y Kong.
+# Basado en el compose oficial de self-hosting, recortado a lo que usan las apps del lab.
+#
+# - Solo se publica Kong, y solo en 127.0.0.1. La base no se publica: para psql, `docker compose exec`.
+# - Las claves salen de .env (fuera de git), que genera scripts/generar-claves.mjs. Nada de claves demo.
+# - Imágenes: las mismas que bajó el CLI de Supabase 3.5.0 (ver README).
+name: supabase-local
+
+services:
+  db:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta .env, corré node scripts/generar-claves.mjs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta .env, corré node scripts/generar-claves.mjs}
+      JWT_SECRET: ${JWT_SECRET:?Falta .env, corré node scripts/generar-claves.mjs}
+      JWT_EXP: 3600
+    volumes:
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.199.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:${KONG_HTTP_PORT:-54321}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL:-http://127.0.0.1:4180}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL:-http://127.0.0.1:4180}
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # Sin SMTP: los emails se confirman solos.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_SMS_AUTOCONFIRM: "false"
+
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v16.6
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+
+  kong:
+    image: public.ecr.aws/supabase/kong:2.8.1
+    depends_on:
+      - auth
+      - rest
+    ports:
+      - "127.0.0.1:${KONG_HTTP_PORT:-54321}:8000/tcp"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /tmp/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      SUPABASE_ANON_KEY: ${ANON_KEY:?Falta .env, corré node scripts/generar-claves.mjs}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY:?Falta .env, corré node scripts/generar-claves.mjs}
+    # Pone las claves en la plantilla dentro del contenedor: no quedan en ningún archivo del repo.
+    entrypoint: bash -c 'eval "echo \"$$(cat /home/kong/kong.template.yml)\"" > /tmp/kong.yml && /docker-entrypoint.sh kong docker-start'
+    volumes:
+      - ./kong.yml:/home/kong/kong.template.yml:ro
+
+volumes:
+  db-data:

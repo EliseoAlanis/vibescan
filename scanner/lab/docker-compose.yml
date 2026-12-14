@@ -1,0 +1,98 @@
+# Lab local de vibescan. Todas las apps son vulnerables a propósito: se publican SOLO en
+# 127.0.0.1 (tests/test_lab_compose.py lo verifica). No cambies eso por 0.0.0.0 ni lo
+# levantes en un servidor expuesto.
+#
+# Levantar una app:   docker compose -f lab/docker-compose.yml up -d juice-shop
+# Bajar todo:         docker compose -f lab/docker-compose.yml down
+#
+# crAPI y los benchmarks de XBOW no están acá: se levantan con sus propios compose
+# (ver lab/README.md). Imágenes según los README oficiales (leídos 2026-12-05); conviene
+# fijar versiones cuando el lab se use para comparar resultados.
+
+name: vibescan-lab
+
+services:
+  # OWASP Juice Shop: app web moderna (Angular + API REST). Fases 1 y 2.
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: "no"
+
+  # VAmPI: API REST vulnerable. Dos instancias: la vulnerable y la segura, para medir
+  # falsos positivos (Fase 3). Antes de usarla: GET /createdb. Swagger en /ui.
+  vampi-vulnerable:
+    image: erev0s/vampi:latest
+    environment:
+      vulnerable: "1"
+      tokentimetolive: "3600"
+    ports:
+      - "127.0.0.1:5002:5000"
+    restart: "no"
+
+  vampi-secure:
+    image: erev0s/vampi:latest
+    environment:
+      vulnerable: "0"
+      tokentimetolive: "3600"
+    ports:
+      - "127.0.0.1:5001:5000"
+    restart: "no"
+
+  # DVWA: PHP clásico (inyecciones, XSS, etc.). Fase 2. Login: admin / password.
+  dvwa:
+    image: ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
+    environment:
+      DB_SERVER: dvwa-db
+    depends_on:
+      - dvwa-db
+    ports:
+      - "127.0.0.1:4280:80"
+    restart: "no"
+
+  dvwa-db:
+    image: docker.io/library/mariadb:10@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: p@ssw0rd  # credencial por defecto de DVWA, solo para el lab local
+    volumes:
+      - dvwa-db:/var/lib/mysql
+    restart: "no"
+
+  # WebGoat (8080) + WebWolf (9090): lecciones guiadas. Fases 2 y 3.
+  webgoat:
+    image: webgoat/webgoat:latest
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9090:9090"
+    restart: "no"
+
+  # OWASP VulnerableApp (SasanLabs): hecha para validar escáneres. Fase 2. Imagen oficial del
+  # proyecto (Docker Hub, organización sasanlabs), fijada por tag y digest. Escucha en 9090
+  # adentro; afuera va a 9191 porque 9090 es WebWolf. Home: /VulnerableApp/
+  # Respuestas conocidas: GET /VulnerableApp/scanner/dast
+  vulnerableapp:
+    image: sasanlabs/owasp-vulnerableapp:2.2.223@sha256:40ca03401bda612849490006c75823bfb3575a812c681d141a96fa72c6a6f094
+    ports:
+      - "127.0.0.1:9191:9090"
+    restart: "no"
+
+  # OWASP Benchmark (Java): 2740 casos con verdaderos y falsos positivos conocidos. Fase 2.
+  # Imagen oficial del proyecto (Docker Hub, organización owasp), fijada por digest: es un
+  # snapshot ya compilado del repo (commit 00bcf97, abril de 2024). Compila y arranca al
+  # iniciar: tarda varios minutos. Solo HTTPS con certificado autofirmado: https://localhost:8443/benchmark/
+  # Respuestas conocidas: /owasp/BenchmarkJava/expectedresults-1.2.csv dentro del contenedor.
+  benchmark:
+    image: owasp/benchmark@sha256:a05b4659d3b489222cc1552c58497171819cc541a22568895c9134cfbf725908
+    working_dir: /owasp/BenchmarkJava
+    command: ["./runRemoteAccessibleBenchmark.sh"]
+    ports:
+      - "127.0.0.1:8443:8443"
+    restart: "no"
+
+volumes:
+  dvwa-db:

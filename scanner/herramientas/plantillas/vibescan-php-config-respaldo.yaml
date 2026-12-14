@@ -1,0 +1,69 @@
+# Plantilla propia de vibescan (no es de nuclei-templates). Solo GET, sin extractores: el hallazgo
+# dice dónde está el archivo, nunca qué contraseña trae.
+id: vibescan-php-config-respaldo
+
+info:
+  name: Respaldo de config de PHP servido como texto
+  author: vibescan
+  severity: high
+  description: >-
+    Una copia de respaldo de la configuración de PHP (.bak, .old, .save, .orig, .backup, .txt o ~)
+    se descarga como texto en vez de ejecutarse. Suele ser la config real, con la contraseña de la
+    base de datos y otras claves.
+  remediation: >-
+    Borrá la copia del servidor y bloqueá esas extensiones en la config del servidor web. Las
+    contraseñas y claves que tenía hay que darlas por filtradas: rotalas.
+  metadata:
+    max-request: 112
+  tags: exposure,config,backup,php,vibescan
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}{{dir}}/{{file}}{{ext}}"
+
+    attack: clusterbomb
+    payloads:
+      dir:
+        - ""
+        - "/config"
+      file:
+        - config.inc.php
+        - config.php
+        - wp-config.php
+        - configuration.php
+        - settings.php
+        - database.php
+        - db.php
+        - local.php
+      ext:
+        - ".bak"
+        - ".old"
+        - ".save"
+        - ".orig"
+        - ".backup"
+        - ".txt"
+        - "~"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      # <?php al principio del cuerpo (después de un BOM o un salto de línea, como mucho): así no
+      # disparan una página HTML, un JSON o un XML que lo citen.
+      - type: regex
+        part: body
+        regex:
+          - '^[^<]{0,3}<\?(?i:php)'
+
+      - type: regex
+        part: body
+        regex:
+          - '(?i)\$_DVWA\s*\['
+          - '(?i)db_?pass(word)?'
+          - '(?i)define\s*\(\s*[''"]DB_(PASSWORD|USER|NAME|HOST)'
+          - '(?i)[''"](password|passwd|dbpass)[''"]\s*(=>|\]\s*=)'
+          - '(?i)\$(password|passwd|dbpass)\s*='
+        condition: or

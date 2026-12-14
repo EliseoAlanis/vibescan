@@ -1,0 +1,24 @@
+# Emuladores de Firebase para el lab de vibescan (Fase 3): Auth en 127.0.0.1:9099 y Firestore en
+# 127.0.0.1:8085 (no 8080: lo usa WebGoat). La UI está apagada y el hub y el logging quedan dentro del
+# contenedor.
+#
+# - El proyecto es siempre demo-*: con ese prefijo los emuladores no tocan recursos reales de Google.
+# - Las reglas de una app se montan sobre /home/emu/proyecto/firestore.rules (REGLAS=ruta al archivo).
+#   Son datos: el emulador las evalúa, no ejecuta nada del repo.
+# - Los datos viven solo en memoria: al bajar el contenedor se pierden.
+#
+#   docker compose -f lab/firebase-emulador/docker-compose.yml up -d --build
+#   $env:REGLAS="C:\ruta\firestore.rules"; $env:PROYECTO="demo-app-g"; docker compose -f ... up -d
+name: firebase-emulador
+
+services:
+  emulador:
+    build: .
+    image: vibescan-firebase-emulador:15.37.0
+    environment:
+      PROYECTO: ${PROYECTO:-demo-vibescan}
+    volumes:
+      - ${REGLAS:-./reglas-demo.rules}:/home/emu/proyecto/firestore.rules:ro
+    ports:
+      - "127.0.0.1:9099:9099"
+      - "127.0.0.1:8085:8085"
